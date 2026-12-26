@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FicTur Omega • Di Balik Tombol Kirim</title>
+<style>
+body{background:#17110e;color:#fff6ed;font:16px system-ui;margin:0}
+main{width:min(92%,900px);margin:6vh auto}strong{color:#ffa574}
+h1{font:normal clamp(30px,5vw,54px) Georgia;margin:12px 0 22px}
+video{width:100%;aspect-ratio:16/9;border-radius:16px;background:#100d0c}
+p{color:#e2cfc2}a{display:inline-block;background:#ff9055;color:#25150a;padding:16px 26px;text-decoration:none;font-weight:700;border-radius:32px;cursor:pointer}
+</style>
+<main><strong>FicTur Omega</strong><h1>Di Balik Tombol Kirim</h1>
+<video controls playsinline poster="poster.jpg"></video>
+<p>60 detik · 1080p · 60 fps · Stereo</p>
+<a id="save" download="FicTur-Omega.mp4" role="button" tabindex="0">Unduh MP4 asli · 103 MiB</a>
+<p id="msg" aria-live="polite"></p></main>
+<script>
+const btn=document.querySelector('#save'),statusText=document.querySelector('#msg');
+let busy=false;
+async function prepare(download){
+ if(busy||btn.href)return;
+ busy=true;
+ try{
+ let parts=[],bytes=0;
+ for(let i=0;i<13;i++){
+ statusText.textContent='Menyiapkan video… '+Math.floor(bytes/107993379*100)+'%';
+ let r=await fetch('movie-'+String(i).padStart(2,'0'));
+ if(!r.ok)throw Error();
+ let b=await r.blob();bytes+=b.size;parts.push(b);
+ }
+ if(bytes!==107993379)throw Error();
+ btn.href=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+ document.querySelector('video').src=btn.href;
+ statusText.textContent='Video siap diputar dan diunduh.';
+ if(download)btn.click();
+ }catch(e){statusText.textContent='Unduhan terputus. Tekan tombol untuk mencoba lagi.'}
+ busy=false;
+}
+let requested=false;
+btn.onclick=e=>{if(!btn.href){e.preventDefault();requested=true;prepare(true)}};
+btn.onkeydown=e=>{if(e.key==='Enter'&&!btn.href)btn.click()};
+prepare(false).then(()=>{if(requested&&btn.href)btn.click()});
+</script></html>
